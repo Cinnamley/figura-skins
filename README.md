@@ -2,6 +2,9 @@
 
 Public collection of Figura Minecraft avatars/skins by **cinnamley123g**.
 
+> [!NOTE]
+> All avatars in this collection use the **Christmas outfit by default** (you can toggle/switch outfits in the Figura Action Wheel by holding **`B`**).
+
 ## Quick Download (Releases)
 
 If you don't use Git, grab ready-to-extract `.zip` files from **[Releases](https://github.com/Cinnamley/figura-skins/releases/latest)**:
