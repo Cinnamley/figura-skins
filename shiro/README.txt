@@ -1,7 +1,7 @@
 ====================================================================
 Shiro — Figura Avatar Pack
 Model: Shiro (Voxel Chibi)
-Author: cinnamley123g
+Author: cinnamley123g (Original character & game by log() - NEODITRONIX: https://store.steampowered.com/app/3782120/NEODITRONIX/)
 Christmas Outfit: Included (christmas.png + christmas_e.png, toggle in Action Wheel)
 ====================================================================
 
