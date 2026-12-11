@@ -2,6 +2,15 @@
 
 Public collection of Figura Minecraft avatars/skins by **cinnamley123g**.
 
+## Quick Download (Releases)
+
+If you don't use Git, grab ready-to-extract `.zip` files from **[Releases](https://github.com/Cinnamley/figura-skins/releases/latest)**:
+
+- **[Download `rei.zip`](https://github.com/Cinnamley/figura-skins/releases/latest/download/rei.zip)**
+- **[Download `shiro.zip`](https://github.com/Cinnamley/figura-skins/releases/latest/download/shiro.zip)**
+- **[Download `cinnamley123g_cin.zip`](https://github.com/Cinnamley/figura-skins/releases/latest/download/cinnamley123g_cin.zip)**
+- **[Download `all-figura-skins.zip`](https://github.com/Cinnamley/figura-skins/releases/latest/download/all-figura-skins.zip)** *(all 3 avatars)*
+
 ## Avatars
 
 - `cinnamley123g_cin` — Personal avatar by **cinnamley123g** *(original character, unrelated to NEODITRONIX; feel free to use!)*.
@@ -16,6 +25,6 @@ Public collection of Figura Minecraft avatars/skins by **cinnamley123g**.
 ## Installation
 
 1. Install **Figura** (`0.1.4` / `0.1.5` / `0.1.6` for Fabric, Forge, or NeoForge).
-2. Download the desired avatar folder (`cinnamley123g_cin`, `rei`, or `shiro`) and place it into:
-   `.minecraft/figura/avatars/<avatar_name>/`
+2. Download a `.zip` from **[Releases](https://github.com/Cinnamley/figura-skins/releases/latest)** and extract it into:
+   `.minecraft/figura/avatars/` *(so `avatar.json` is inside `.minecraft/figura/avatars/<avatar_name>/`)*.
 3. Open Minecraft, open the Figura menu, and select the avatar.
