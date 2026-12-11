@@ -27,17 +27,17 @@ local CONFIG = {
   showTailBow = true,
   accessoryOn = false,
   accGlasses = false,
-  christmasOutfit = true, -- Trang phục Giáng Sinh (Noel) 3D kèm vật lý
+  christmasOutfit = true, -- 3D Christmas outfit
   footIkEnabled = true,         -- Analytical 2-bone Foot & Knee IK + Terrain Raycasting
-  afkSleepEnabled = true,       -- Tự động ngáp & cuộn tròn ngủ khi đứng yên AFK
+  afkSleepEnabled = true,       -- Auto yawn & curl up to sleep when AFK
   restPoseMode = "auto",        -- "auto" | "sit_stair" | "sleep"
   cameraDirector = "off",       -- "off" | "cinematic" | "showcase" (host-only F5 renderer:setCamera*)
   cinematicMode = false,        -- 2.35:1 anamorphic letterbox + atmospheric cinema motes + 5-shot F5 director
-  outfitMode = "auto",          -- "auto" (tự đổi đồ khi mặc giáp), "battle", or "casual"
-  showArmor = true,             -- Overlay giáp Vanilla khớp trục (bật mặc định, tự ẩn móng/cổ giày tránh xuyên)
-  armorMode = "no_helmet",      -- "no_helmet" (ẩn mũ giữ tai & tóc) | "full" (đủ bộ) | "boots" (chỉ đôi giày)
-  showElytraCape = true,        -- Bật/tắt Cape & Elytra
-  capePreset = 1,               -- 1: Khít vai | 2: Lùi né đuôi | 3: Cao vai | 4: Ẩn Cape
+  outfitMode = "auto",          -- "auto" (switch when armored), "battle", or "casual"
+  showArmor = true,             -- Aligned vanilla armor overlay (hides overlapping boots/claws)
+  armorMode = "no_helmet",      -- "no_helmet" | "full" | "boots"
+  showElytraCape = true,        -- Toggle Cape & Elytra
+  capePreset = 1,               -- 1: Fitted | 2: Back Offset | 3: High | 4: Hidden
   vfxEnabled = true,
   vfxTrails = true,
   vfxAura = true,
@@ -46,16 +46,16 @@ local CONFIG = {
   vfxParticle = "minecraft:end_rod",
   hudEnabled = true,            -- 3D Status & Cinematic Camera HUD (setParentType("HUD"))
   hudGlow = 0.70,               -- Glow halo on the Status HUD card (0.00 - 1.00)
-  envReactions = true,          -- Phản ứng tự động theo thời tiết, lạnh/nóng, tối, đói, yếu máu & nguy hiểm
-  hudStatusAlert = false,       -- Ẩn mặc định (bật lại bằng chuột phải Env Reactions)
-  patPatCompat = true,          -- Tương thích PatPat mod & Figura petpet/patpat API nhiều người chơi
-  terrainFootsteps = true,      -- Hiệu ứng bước chân tinh tế theo địa hình (tuyết, nước, hoa anh đào, bụi chạy)
-  cuteSounds = true,            -- Âm thanh Minecraft nhẹ nhàng khi xoa đầu, hắt xì, ăn bánh & ăn mừng
-  customFpHands = true,         -- Tay Chibi 3D riêng ở góc nhìn thứ nhất (ẩn hoàn toàn ở góc nhìn thứ 3)
-  holsterEnabled = true,        -- Tự động đeo vũ khí / khiên trong hotbar sau lưng & bên hông khi không cầm
-  socialUiEnabled = true,       -- Tư thế mở túi đồ/rương, bong bóng đang gõ (...) & biểu cảm theo Chat
-  socialLookEnabled = true,     -- Tự liếc nhìn bạn bè gần nhất & chuyển động đảo mắt (Eye Tracking)
-  lanternPoseEnabled = true,    -- Tự giơ tay cầm đèn lồng, đuốc, la bàn & bản đồ tự nhiên
+  envReactions = true,          -- Weather, temperature, darkness, hunger, low HP & danger reactions
+  hudStatusAlert = false,       -- Hidden by default
+  patPatCompat = true,          -- PatPat mod & multiplayer petpet/patpat API support
+  terrainFootsteps = true,      -- Terrain footstep particles (snow, water, cherry, dust)
+  cuteSounds = true,            -- Subtle Minecraft SFX for reactions & emotes
+  customFpHands = true,         -- Custom 3D first-person hands (hidden in third-person)
+  holsterEnabled = true,        -- Auto-holster hotbar weapons/shields on back & hip
+  socialUiEnabled = true,       -- Inventory/chest pose, typing bubble (...) & chat emotes
+  socialLookEnabled = true,     -- Look at nearby players & idle eye saccades
+  lanternPoseEnabled = true,    -- Raised hand pose for lanterns, torches, compass & map
 }
 
 local RAD2DEG = 180 / math.pi
@@ -355,10 +355,10 @@ local function updateCustomCape(capeBone, alpha, span, hasElytra)
   local ox, oy, oz = 0, 0, 0
   local extraTilt = 0
   if CONFIG.capePreset == 2 then
-    -- Lùi sau né đuôi cáo bồng
+    -- Back offset to clear tail
     oy = 0.4 * mul; oz = 1.9 * mul; extraTilt = 0.16
   elseif CONFIG.capePreset == 3 then
-    -- Dáng áo choàng cao vai
+    -- High shoulder cape
     oy = 1.35 * mul; oz = 0.65 * mul; extraTilt = 0.06
   end
   capeBone:setPos(ox, oy, oz)
@@ -496,7 +496,7 @@ local state = {
 -- 1:1 Preview Glow VFX Palettes (Glacier / Starlight / Sakura) + 3D Glow Rig Handles
 local VFX_THEMES = {
   glacier = {
-    label = "Băng tinh",
+    label = "Glacier",
     primary = vec(0.455, 0.847, 1.0),
     secondary = vec(0.902, 0.973, 1.0),
     accent = vec(0.231, 0.557, 0.918),
@@ -504,7 +504,7 @@ local VFX_THEMES = {
     ambient = "minecraft:snowflake",
   },
   starlight = {
-    label = "Sao vàng",
+    label = "Starlight",
     primary = vec(1.0, 0.875, 0.333),
     secondary = vec(1.0, 0.973, 0.812),
     accent = vec(1.0, 0.624, 0.220),
@@ -512,7 +512,7 @@ local VFX_THEMES = {
     ambient = "minecraft:end_rod",
   },
   sakura = {
-    label = "Hoa anh đào",
+    label = "Sakura",
     primary = vec(1.0, 0.608, 0.784),
     secondary = vec(1.0, 0.902, 0.949),
     accent = vec(1.0, 0.373, 0.620),
@@ -837,27 +837,27 @@ EVENTS = {
   jitter = 0,
   specs = {
     frost_burst = {
-      label = "Bao Tuyet Frostbite",
+      label = "Frostbite Storm",
       dur = 3.4, mood = "ice", vfx = "frostbite_drop", react = "victory_cheer",
       glowBoost = 0.22, jitter = 0.0,
     },
     scorched_overdrive = {
-      label = "Lua Chay Scorched",
+      label = "Scorched Surge",
       dur = 3.6, mood = "scorched", vfx = "scorched_surge", react = "ear_boop",
       glowBoost = 0.26, jitter = 0.0,
     },
     glitch_pulse = {
-      label = "Nhieu Song Glitch",
+      label = "Glitch Pulse",
       dur = 2.4, mood = "dual", vfx = "glitch_step", react = "hurt_flinch",
       glowBoost = 0.26, jitter = 0.25,
     },
     ice_shatter = {
-      label = "Vo Bang Snowgrave",
+      label = "Ice Shatter",
       dur = 3.8, mood = "dual", vfx = "ice_shatter", react = "hurt_flinch",
       glowBoost = 0.30, jitter = 0.2,
     },
     void_calm = {
-      label = "Khoang Lang Void",
+      label = "Void Calm",
       dur = 4.5, mood = "void", vfx = "calm_interlude", react = "shy_blush",
       glowBoost = 0.14, jitter = 0.0,
     },
@@ -1174,7 +1174,7 @@ function HUD.renderWheelTitle()
   end
 
   local pageName = "Action Wheel"
-  local actTitle = "Rê chuột vào ô để xem tên mục"
+  local actTitle = "Hover a slot to view action"
   local stateTag = ""
   pcall(function()
     local curPage = action_wheel.getCurrentPage and action_wheel:getCurrentPage() or nil
@@ -1200,7 +1200,7 @@ function HUD.renderWheelTitle()
         actTitle = (isTog and meta.on) or meta.off or actTitle
       end
       if meta and meta.on then
-        stateTag = isTog and " [BẬT]" or " [TẮT]"
+        stateTag = isTog and " [ON]" or " [OFF]"
       end
     end
   end)
@@ -1216,7 +1216,7 @@ function HUD.renderWheelTitle()
           { text = "[ " .. string.upper(pageName) .. " ]", color = "#F0B429", bold = true },
           { text = "  ▸  ", color = "#7DE5FF" },
           { text = actTitle, color = "#F4F4F5", bold = true },
-          (stateTag ~= "" and { text = stateTag, color = (stateTag == " [BẬT]") and "#34D399" or "#A1A1AA", bold = true } or ""),
+          (stateTag ~= "" and { text = stateTag, color = (stateTag == " [ON]") and "#34D399" or "#A1A1AA", bold = true } or ""),
         }) or ("[" .. pageName .. "] " .. actTitle .. stateTag)
         host:setActionbar(banner)
       end
@@ -2147,21 +2147,20 @@ if host:isHost() then
         if trimmed ~= "" and trimmed:sub(1, 1) ~= "/" then
           local low = " " .. string.lower(trimmed) .. " "
           if low:find("[%s%p]hi[%s%p]") or low:find("[%s%p]hello[%s%p]") or low:find("[%s%p]hey[%s%p]") or low:find("[%s%p]yo[%s%p]")
-            or low:find("chao") or low:find("chào") or low:find("[%s%p]bye[%s%p]") or low:find("[%s%p]bb[%s%p]") or low:find("o/") then
+            or low:find("[%s%p]bye[%s%p]") or low:find("[%s%p]bb[%s%p]") or low:find("o/") then
             pings.setEmote("wave")
             state.social.chatEmoteCd = 1.6
-          elseif low:find("<3") or low:find("love") or low:find("[%s%p]iu[%s%p]") or low:find("yeu") or low:find("yêu")
-            or low:find("[%s%p]ty[%s%p]") or low:find("tysm") or low:find("thanks") or low:find("cam on") or low:find("cảm ơn") or low:find("uwu") then
+          elseif low:find("<3") or low:find("love") or low:find("[%s%p]ty[%s%p]") or low:find("tysm") or low:find("thanks") or low:find("uwu") then
             pings.triggerReaction("shy_blush")
             state.social.chatEmoteCd = 1.6
-          elseif low:find("haha") or low:find("hehe") or low:find("hihi") or low:find("[%s%p]lol[%s%p]") or low:find("lmao")
+          elseif low:find("haha") or low:find("hehe") or low:find("[%s%p]lol[%s%p]") or low:find("lmao")
             or low:find("[%s%p]gg[%s%p]") or low:find("yay") or low:find(":d") or low:find("[%s%p]xd[%s%p]") then
             pings.triggerReaction("victory_cheer")
             state.social.chatEmoteCd = 1.6
-          elseif low:find("[%s%p]gn[%s%p]") or low:find("goodnight") or low:find("zzz") or low:find("ngu") or low:find("ngủ") or low:find("sleep") then
+          elseif low:find("[%s%p]gn[%s%p]") or low:find("goodnight") or low:find("zzz") or low:find("sleep") then
             pings.triggerReaction("sleepy_yawn")
             state.social.chatEmoteCd = 1.6
-          elseif low:find("cry") or low:find("huhu") or low:find("[%s%p]hic[%s%p]") or low:find(":%(") or low:find("t_t") then
+          elseif low:find("cry") or low:find(":%(") or low:find("t_t") then
             pings.triggerReaction("curious_tilt")
             state.social.chatEmoteCd = 1.6
           end
@@ -2192,12 +2191,12 @@ function pings.triggerSpecialEvent(evId)
   EVENTS.triggerLocal(evId)
 end
 
--- Action Wheel (Press B in Minecraft — 2 streamlined pages, max 8 slots/page; all smart immersion features run automatically in the background!)
+-- Action Wheel (Hold B in Minecraft — 2 pages, max 8 slots/page)
 do
-local mainPage = action_wheel:newPage("Emote & Cảm xúc")
-local stylePage = action_wheel:newPage("Ngoại hình & Hiệu ứng")
-UI_ACTIONS.pageNames[mainPage] = "Emote & Cảm xúc"
-UI_ACTIONS.pageNames[stylePage] = "Ngoại hình & Hiệu ứng"
+local mainPage = action_wheel:newPage("Emotes")
+local stylePage = action_wheel:newPage("Style & VFX")
+UI_ACTIONS.pageNames[mainPage] = "Emotes"
+UI_ACTIONS.pageNames[stylePage] = "Style & VFX"
 action_wheel:setPage(mainPage)
 
 local C_BASE = vec(0.14, 0.16, 0.22)
@@ -2220,14 +2219,14 @@ local C_NAV = vec(0.22, 0.24, 0.32)
     UI_ACTIONS.wheelTitles[act] = { off = offTitle, on = onTitle }
   end
 
--- Page 1: Emote & Cảm xúc (8 clean slots <= 8 max)
-styleAct(mainPage:newAction(), "Vẫy tay (Phải: Nhảy vui)", "minecraft:feather")
+-- Page 1: Emotes (8 slots)
+styleAct(mainPage:newAction(), "Wave (R-Click: Happy Hop)", "minecraft:feather")
   :onLeftClick(function() pings.setEmote("wave") end)
   :onRightClick(function() pings.setEmote("happy_hop") end)
 
 UI_ACTIONS.restPose = styleAct(
   mainPage:newAction(),
-  "Ngồi vẫy đuôi (Phải: Nghỉ Tự động)",
+  "Sit & Wag (R-Click: Rest Auto)",
   "minecraft:oak_stairs"
 )
 UI_ACTIONS.restPose:onLeftClick(function()
@@ -2235,40 +2234,40 @@ UI_ACTIONS.restPose:onLeftClick(function()
 end):onRightClick(function()
   local nextM = (CONFIG.restPoseMode == "auto") and "sit_stair" or ((CONFIG.restPoseMode == "sit_stair") and "sleep" or "auto")
   pings.setRestPose(nextM)
-  local lbl = (nextM == "sit_stair") and "Ngồi bậc thang" or ((nextM == "sleep") and "Ngủ cuộn tròn" or "Tự động")
-  setActTitle(UI_ACTIONS.restPose, "Ngồi vẫy đuôi (Phải: Nghỉ " .. lbl .. ")")
+  local lbl = (nextM == "sit_stair") and "Sit (Stairs)" or ((nextM == "sleep") and "Sleep" or "Auto")
+  setActTitle(UI_ACTIONS.restPose, "Sit & Wag (R-Click: Rest " .. lbl .. ")")
 end)
 
-styleAct(mainPage:newAction(), "Xoa đầu (Phải: Trêu đuôi)", "minecraft:poppy")
+styleAct(mainPage:newAction(), "Head Pat (R-Click: Tail Poke)", "minecraft:poppy")
   :onLeftClick(function() pings.triggerHeadPat() end)
   :onRightClick(function() pings.triggerTailPoke() end)
 
-styleAct(mainPage:newAction(), "Ngại ngùng (Phải: Nghiêng đầu)", "minecraft:pink_tulip")
+styleAct(mainPage:newAction(), "Blush (R-Click: Tilt Head)", "minecraft:pink_tulip")
   :onLeftClick(function() pings.triggerReaction("shy_blush") end)
   :onRightClick(function() pings.triggerReaction("curious_tilt") end)
 
-styleAct(mainPage:newAction(), "Hắt xì (Phải: Rũ nước)", "minecraft:snowball")
+styleAct(mainPage:newAction(), "Sneeze (R-Click: Wet Shake)", "minecraft:snowball")
   :onLeftClick(function() pings.triggerReaction("sneeze") end)
   :onRightClick(function() pings.triggerReaction("wet_shake") end)
 
-styleAct(mainPage:newAction(), "Ăn mừng (Phải: Ngáp ngủ)", "minecraft:firework_rocket")
+styleAct(mainPage:newAction(), "Cheer (R-Click: Yawn)", "minecraft:firework_rocket")
   :onLeftClick(function() pings.triggerReaction("victory_cheer") end)
   :onRightClick(function() pings.triggerReaction("sleepy_yawn") end)
 
-styleAct(mainPage:newAction(), "Ăn ngon (Phải: Búng tai)", "minecraft:sweet_berries")
+styleAct(mainPage:newAction(), "Eat Treat (R-Click: Ear Boop)", "minecraft:sweet_berries")
   :onLeftClick(function() pings.triggerReaction("eat_treat") end)
   :onRightClick(function() pings.triggerReaction("ear_boop") end)
 
-styleAct(mainPage:newAction(), "Ngoại hình & Hiệu ứng ->", "minecraft:comparator", nil, C_NAV)
+styleAct(mainPage:newAction(), "Style & VFX ->", "minecraft:comparator", nil, C_NAV)
   :onLeftClick(function() action_wheel:setPage(stylePage) end)
 
--- Page 2: Ngoại hình & Hiệu ứng (8 clean slots <= 8 max; zero technical clutter!)
-local OUTFIT_LABELS = { auto = "Tự đổi khi mặc giáp", battle = "Chiến đấu", casual = "Thường phục" }
+-- Page 2: Style & VFX (8 slots)
+local OUTFIT_LABELS = { auto = "Auto", battle = "Battle", casual = "Casual" }
 UI_ACTIONS.xmasStyle = styleAct(
   stylePage:newAction(),
-  "Trang phục Noel 3D: Tắt (Phải: " .. (OUTFIT_LABELS[CONFIG.outfitMode] or "Tự động") .. ")",
+  "Christmas Outfit: Off (R-Click: " .. (OUTFIT_LABELS[CONFIG.outfitMode] or "Auto") .. ")",
   "minecraft:spruce_sapling",
-  "Trang phục Noel 3D: Đang mặc (Phải: " .. (OUTFIT_LABELS[CONFIG.outfitMode] or "Tự động") .. ")",
+  "Christmas Outfit: On (R-Click: " .. (OUTFIT_LABELS[CONFIG.outfitMode] or "Auto") .. ")",
   C_BASE,
   C_TOGGLE
 )
@@ -2280,17 +2279,17 @@ UI_ACTIONS.xmasStyle:onRightClick(function()
   local lbl = OUTFIT_LABELS[nextMode] or nextMode
   setActTitle(
     UI_ACTIONS.xmasStyle,
-    "Trang phục Noel 3D: Tắt (Phải: " .. lbl .. ")",
-    "Trang phục Noel 3D: Đang mặc (Phải: " .. lbl .. ")"
+    "Christmas Outfit: Off (R-Click: " .. lbl .. ")",
+    "Christmas Outfit: On (R-Click: " .. lbl .. ")"
   )
 end)
 
-local ARMOR_MODE_LABELS = { no_helmet = "Ẩn mũ giữ tai", full = "Đủ bộ cả mũ", boots = "Chỉ đôi giày" }
+local ARMOR_MODE_LABELS = { no_helmet = "No Helmet", full = "Full", boots = "Boots Only" }
 local armorAction = styleAct(
   stylePage:newAction(),
-  "Giáp Vanilla: Ẩn mũ giữ tai [TẮT] (Phải đổi)",
+  "Vanilla Armor: No Helmet [OFF] (R-Click: Mode)",
   "minecraft:iron_boots",
-  "Giáp Vanilla: Ẩn mũ giữ tai [BẬT] (Phải đổi)"
+  "Vanilla Armor: No Helmet [ON] (R-Click: Mode)"
 )
   :setToggled(CONFIG.showArmor)
   :onToggle(function(s) pings.toggleArmor(s) end)
@@ -2298,15 +2297,15 @@ armorAction:onRightClick(function()
   local nextM = (CONFIG.armorMode == "no_helmet") and "full" or ((CONFIG.armorMode == "full") and "boots" or "no_helmet")
   pings.setArmorMode(nextM)
   local lbl = ARMOR_MODE_LABELS[nextM] or nextM
-  setActTitle(armorAction, "Giáp Vanilla: " .. lbl .. " [TẮT] (Phải đổi)", "Giáp Vanilla: " .. lbl .. " [BẬT] (Phải đổi)")
+  setActTitle(armorAction, "Vanilla Armor: " .. lbl .. " [OFF] (R-Click: Mode)", "Vanilla Armor: " .. lbl .. " [ON] (R-Click: Mode)")
 end)
 
-local CAPE_LABELS = { "Khít vai", "Lùi né đuôi", "Cao vai", "Ẩn Cape" }
+local CAPE_LABELS = { "Fitted", "Back Offset", "High", "Hidden" }
 local capeAction = styleAct(
   stylePage:newAction(),
-  "Cape & Elytra: Khít vai [TẮT] (Phải đổi)",
+  "Cape & Elytra: Fitted [OFF] (R-Click: Style)",
   "minecraft:elytra",
-  "Cape & Elytra: Khít vai [BẬT] (Phải đổi)"
+  "Cape & Elytra: Fitted [ON] (R-Click: Style)"
 )
   :setToggled(CONFIG.showElytraCape)
   :onToggle(function(s) pings.toggleElytraCape(s) end)
@@ -2314,33 +2313,33 @@ capeAction:onRightClick(function()
   local nextPreset = (CONFIG.capePreset % 4) + 1
   pings.setCapePreset(nextPreset)
   local lbl = CAPE_LABELS[nextPreset]
-  setActTitle(capeAction, "Cape & Elytra: " .. lbl .. " [TẮT] (Phải đổi)", "Cape & Elytra: " .. lbl .. " [BẬT] (Phải đổi)")
+  setActTitle(capeAction, "Cape & Elytra: " .. lbl .. " [OFF] (R-Click: Style)", "Cape & Elytra: " .. lbl .. " [ON] (R-Click: Style)")
 end)
 
 local gearTailAction = styleAct(
   stylePage:newAction(),
-  "Kính Voxel: Tắt (Phải: Băng đuôi " .. (CONFIG.showTailBow and "Bật" or "Tắt") .. ")",
+  "Glasses: Off (R-Click: Tail Ribbon " .. (CONFIG.showTailBow and "On" or "Off") .. ")",
   "minecraft:glass_pane",
-  "Kính Voxel: Đang đeo (Phải: Băng đuôi " .. (CONFIG.showTailBow and "Bật" or "Tắt") .. ")"
+  "Glasses: On (R-Click: Tail Ribbon " .. (CONFIG.showTailBow and "On" or "Off") .. ")"
 )
   :setToggled(CONFIG.accGlasses)
   :onToggle(function(s) pings.toggleGear("glasses", s) end)
 gearTailAction:onRightClick(function()
   local nextBow = not CONFIG.showTailBow
   pings.toggleTailBow(nextBow)
-  local bowLbl = nextBow and "Bật" or "Tắt"
+  local bowLbl = nextBow and "On" or "Off"
   setActTitle(
     gearTailAction,
-    "Kính Voxel: Tắt (Phải: Băng đuôi " .. bowLbl .. ")",
-    "Kính Voxel: Đang đeo (Phải: Băng đuôi " .. bowLbl .. ")"
+    "Glasses: Off (R-Click: Tail Ribbon " .. bowLbl .. ")",
+    "Glasses: On (R-Click: Tail Ribbon " .. bowLbl .. ")"
   )
 end)
 
 local vfxAction = styleAct(
   stylePage:newAction(),
-  "Glow VFX: " .. getVfxTheme().label .. " [TẮT] (Phải đổi màu)",
+  "VFX: " .. getVfxTheme().label .. " [OFF] (R-Click: Theme)",
   "minecraft:amethyst_shard",
-  "Glow VFX: " .. getVfxTheme().label .. " [BẬT] (Phải đổi màu)"
+  "VFX: " .. getVfxTheme().label .. " [ON] (R-Click: Theme)"
 )
   :setToggled(CONFIG.vfxEnabled)
   :onToggle(function(s) pings.toggleVfx(s) end)
@@ -2348,22 +2347,22 @@ vfxAction:onRightClick(function()
   local nextP = (CONFIG.vfxPreset == "glacier") and "starlight" or ((CONFIG.vfxPreset == "starlight") and "sakura" or "glacier")
   pings.setVfxPreset(nextP)
   local lbl = (VFX_THEMES[nextP] and VFX_THEMES[nextP].label) or nextP
-  setActTitle(vfxAction, "Glow VFX: " .. lbl .. " [TẮT] (Phải đổi màu)", "Glow VFX: " .. lbl .. " [BẬT] (Phải đổi màu)")
+  setActTitle(vfxAction, "VFX: " .. lbl .. " [OFF] (R-Click: Theme)", "VFX: " .. lbl .. " [ON] (R-Click: Theme)")
 end)
 
 local SPECIAL_EV_LIST = {
-  { id = "frost_burst", label = "Bão Tuyết" },
-  { id = "scorched_overdrive", label = "Lửa Scorched" },
-  { id = "glitch_pulse", label = "Nhiễu Glitch" },
-  { id = "ice_shatter", label = "Vỡ Băng" },
-  { id = "void_calm", label = "Khoảng Lặng" },
+  { id = "frost_burst", label = "Frostbite" },
+  { id = "scorched_overdrive", label = "Scorched" },
+  { id = "glitch_pulse", label = "Glitch" },
+  { id = "ice_shatter", label = "Ice Shatter" },
+  { id = "void_calm", label = "Void" },
 }
 local specialEvIdx = 0
 local glowEvAction = styleAct(
   stylePage:newAction(),
-  "Lấp lánh tai Rei: Tắt (Phải: Sự kiện VFX)",
+  "Rei Ear Sparkle: Off (R-Click: Event VFX)",
   "minecraft:amethyst_cluster",
-  "Lấp lánh tai Rei: Đang bật (Phải: Sự kiện VFX)"
+  "Rei Ear Sparkle: On (R-Click: Event VFX)"
 )
   :setToggled(CONFIG.accessoryOn)
   :onToggle(function(s) pings.toggleAccessory(s) end)
@@ -2373,21 +2372,21 @@ glowEvAction:onRightClick(function()
   pings.triggerSpecialEvent(evItem.id)
   setActTitle(
     glowEvAction,
-    "Lấp lánh tai Rei: Tắt (Phải: " .. evItem.label .. ")",
-    "Lấp lánh tai Rei: Đang bật (Phải: " .. evItem.label .. ")"
+    "Rei Ear Sparkle: Off (R-Click: " .. evItem.label .. ")",
+    "Rei Ear Sparkle: On (R-Click: " .. evItem.label .. ")"
   )
 end)
 
-local initCamLbl = (CONFIG.cameraDirector == "cinematic") and "Điện ảnh 5-Shot" or ((CONFIG.cameraDirector == "showcase") and "Showcase" or "Tắt")
+local initCamLbl = (CONFIG.cameraDirector == "cinematic") and "Cinematic" or ((CONFIG.cameraDirector == "showcase") and "Showcase" or "Off")
 local camDirAction = styleAct(
   stylePage:newAction(),
-  "Cam F5: " .. initCamLbl .. " · 2.35:1 " .. (CONFIG.cinematicMode and "Bật" or "Tắt"),
+  "F5 Camera: " .. initCamLbl .. " · 2.35:1 " .. (CONFIG.cinematicMode and "On" or "Off"),
   "minecraft:spyglass"
 )
 camDirAction:onLeftClick(function()
   CONFIG.cameraDirector = (CONFIG.cameraDirector == "off") and "cinematic" or ((CONFIG.cameraDirector == "cinematic") and "showcase" or "off")
-  local lbl = (CONFIG.cameraDirector == "cinematic") and "Điện ảnh 5-Shot" or ((CONFIG.cameraDirector == "showcase") and "Showcase" or "Tắt")
-  setActTitle(camDirAction, "Cam F5: " .. lbl .. " · 2.35:1 " .. (CONFIG.cinematicMode and "Bật" or "Tắt"))
+  local lbl = (CONFIG.cameraDirector == "cinematic") and "Cinematic" or ((CONFIG.cameraDirector == "showcase") and "Showcase" or "Off")
+  setActTitle(camDirAction, "F5 Camera: " .. lbl .. " · 2.35:1 " .. (CONFIG.cinematicMode and "On" or "Off"))
   if CONFIG.cameraDirector == "off" and host:isHost() then
     pcall(function()
       renderer:setOffsetCameraPivot(nil)
@@ -2412,17 +2411,17 @@ end):onRightClick(function()
       end)
     end
   end
-  local lbl = (CONFIG.cameraDirector == "cinematic") and "Điện ảnh 5-Shot" or ((CONFIG.cameraDirector == "showcase") and "Showcase" or "Tắt")
-  setActTitle(camDirAction, "Cam F5: " .. lbl .. " · 2.35:1 " .. (s and "Bật" or "Tắt"))
+  local lbl = (CONFIG.cameraDirector == "cinematic") and "Cinematic" or ((CONFIG.cameraDirector == "showcase") and "Showcase" or "Off")
+  setActTitle(camDirAction, "F5 Camera: " .. lbl .. " · 2.35:1 " .. (s and "On" or "Off"))
 end)
 
-styleAct(stylePage:newAction(), "<- Quay lại Emote", "minecraft:arrow", nil, C_NAV)
+styleAct(stylePage:newAction(), "<- Back to Emotes", "minecraft:arrow", nil, C_NAV)
   :onLeftClick(function() action_wheel:setPage(mainPage) end)
 
--- Quick Minecraft Keybind (adjustable in Figura Keybinds menu: U = HUD 3D Camera)
+-- Keybind (configurable in Figura Keybinds menu: U = Toggle 3D HUD)
 pcall(function()
   if keybinds and keybinds.newKeybind then
-    HUD.keyToggle = keybinds:newKeybind("Bật / Tắt HUD 3D Camera", "key.keyboard.u")
+    HUD.keyToggle = keybinds:newKeybind("Toggle 3D HUD", "key.keyboard.u")
     if HUD.keyToggle and HUD.keyToggle.onPress then
       HUD.keyToggle:onPress(function()
         HUD.toggle()
