@@ -1,0 +1,13 @@
+{
+  "name": "Cin Eyes Full v3",
+  "description": "Local | Original mesh and motion samples | Light compatible",
+  "authors": [
+    "Cin"
+  ],
+  "color": "#70dcff",
+  "customizations": {
+    "models.cin": {
+      "smooth": true
+    }
+  }
+}
