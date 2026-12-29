@@ -5,19 +5,23 @@ Public collection of Figura Minecraft avatars/skins by **cinnamley123g**.
 > [!NOTE]
 > The three classic avatars use the **Christmas outfit by default** (you can toggle/switch outfits in the Figura Action Wheel by holding **`B`**).
 
-## Cin Eyes Full v4
+## Cin Eyes Full v5
 
-[Download Cin-Figura-Full-v4.zip](https://github.com/Cinnamley/figura-skins/raw/refs/heads/main/downloads/Cin-Figura-Full-v4.zip) · [Avatar files](./cin_eyes_full/)
+[Download Cin-Figura-Full-v5.zip](https://github.com/Cinnamley/figura-skins/raw/refs/heads/main/downloads/Cin-Figura-Full-v5.zip) · [Avatar files](./cin_eyes_full/)
 
-This local edition of Cin uses the full mesh with 42,589 triangles and 16 textures. It includes walking, running, jumping, crouching, blinking, and secondary motion. The Action Wheel lets you wink, smile, look around, toggle turn inertia, or switch back to the vanilla player.
+The original character has 42,589 triangles and 16 textures. The six Windy trails add 144 triangles and one small texture. It includes walking, running, jumping, crouching, blinking, and secondary motion. The Action Wheel lets you wink, smile, look around, toggle turn inertia, or switch back to the vanilla player.
 
-The original outfit and all 16 textures are unchanged. Both hands react to the equipped item and the active hand. Try a sword and shield, a bow, food, or a block. Equip an Elytra and start gliding to see the wings follow the torso, the arms tuck back and the tail extend. Minecraft provides the equipment models and the flight path.
+Walk backward or crouch and move backward to use the two new step cycles. They follow the distance travelled so the planted foot stays in place during a straight retreat.
+
+**Windy** moves the ears, hair, scarf and tail. Pale blue streaks appear at running speed and while gliding. In the Action Wheel, right-click the feather to toggle Windy. Left-click it to toggle turn inertia.
+
+The original outfit and all 16 character textures are unchanged. Both hands react to the equipped item and the active hand. Try a sword and shield, a bow, food, or a block. Equip an Elytra and start gliding to see the wings follow the torso, the arms tuck back and the tail extend. Minecraft provides the equipment models and the flight path.
 
 1. Open the avatars folder from Figura in the Minecraft instance you play.
 2. Copy the ZIP directly into that folder. If you use the source files, copy the entire `cin_eyes_full` folder instead.
-3. Select **Cin Eyes Full v4** in Wardrobe. Use F5 to check the third-person view.
+3. Select **Cin Eyes Full v5** in Wardrobe. Use F5 to check the third-person view.
 
-Keep older versions in separate folders. The [previous v3 ZIP](./downloads/Cin-Figura-Full-v3.zip) remains available. The v4 Lua and pose transitions were checked in an offline simulation. Grip alignment can vary with custom item models.
+Keep older versions in separate folders. You can still download [v4](./downloads/Cin-Figura-Full-v4.zip) and [v3](./downloads/Cin-Figura-Full-v3.zip). The v5 Lua and pose transitions were checked in an offline simulation. Grip alignment can vary with custom item models.
 
 ## Classic avatars (Releases)
 
